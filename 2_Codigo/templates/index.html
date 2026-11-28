@@ -53,7 +53,7 @@ main{padding:24px 28px 40px;min-width:0}
 .boton.pill{border-radius:999px}
 .boton.sec{background:transparent;border:1px solid var(--bd);box-shadow:none;color:#d6d9f5}
 .boton.sec:hover{background:rgba(91,108,255,.1)}
-.hero>svg{width:100%;height:auto}
+.hero>img{justify-self:center;width:auto;max-width:100%;height:auto;max-height:300px;margin:-8px 0;filter:drop-shadow(0 18px 24px rgba(0,0,0,.45))}.hero-acc{display:flex;flex-wrap:wrap;gap:12px}
 .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-bottom:20px}
 .kpi{display:flex;flex-direction:column;gap:10px;padding:18px}
 .kpi div{display:flex;align-items:center;gap:12px}
@@ -231,7 +231,7 @@ nav button{width:auto;white-space:nowrap;padding:9px 12px}
 .upao{display:none}
 main{padding:18px 16px 32px}
 .hero{grid-template-columns:1fr;padding:24px}
-.hero>svg{max-width:320px}
+.hero>img{max-height:240px}
 .fila3,.campos,.acciones{grid-template-columns:1fr}
 .kpis{grid-template-columns:1fr 1fr}
 }
@@ -299,17 +299,6 @@ html.vidrio .barra>span i,html.vidrio .prog i{transform-origin:left;animation:ll
 @keyframes gira{from{opacity:0;transform:rotate(-120deg) scale(.7)}to{opacity:1;transform:none}}
 @keyframes destello{0%,60%{left:-70%}100%{left:130%}}
 @media (prefers-reduced-motion:reduce){html.vidrio *,html.vidrio *::after{animation:none!important;transition:none!important}}
-html.vidrio #g-pant stop:first-child{stop-color:#1c2a36}
-html.vidrio #g-pant stop:last-child{stop-color:#0c1620}
-html.vidrio #g-borde stop:first-child{stop-color:#ffffff}
-html.vidrio #g-borde stop:last-child{stop-color:#8fd3ff}
-html.vidrio #g-barra stop:first-child{stop-color:#5fb4e6}
-html.vidrio #g-barra stop:last-child{stop-color:#e6f6ff}
-html.vidrio .hero>svg [stroke="#c06bff"]{stroke:#9fdcff}
-html.vidrio .hero>svg [fill="#2a1a6e"]{fill:#0f1c27}
-html.vidrio .hero>svg [fill="#6a4dff"]{fill:#7fc8f0}
-html.vidrio .hero>svg [fill="#1a2160"]{fill:#16222d}
-html.vidrio .hero>svg [fill="#2f3a8f"]{fill:#2b3d4c}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){html.vidrio .app{background:rgba(10,14,18,.94)}}
 @media (max-width:860px){html.vidrio .app{margin:0;border-radius:0;min-height:100vh}html.vidrio aside{border-right:0;border-bottom:1px solid rgba(255,255,255,.12)}}
 </style>
@@ -325,6 +314,7 @@ html.vidrio .hero>svg [fill="#2f3a8f"]{fill:#2b3d4c}
 <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></symbol>
 <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
 <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
 <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
 <symbol id="i-clip" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></symbol>
 <symbol id="i-up" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></symbol>
@@ -382,30 +372,12 @@ html.vidrio .hero>svg [fill="#2f3a8f"]{fill:#2b3d4c}
 <div>
 <h2>¡Bienvenido a Emplea360!</h2>
 <p>Evalúa y predice la competitividad laboral de estudiantes universitarios con inteligencia artificial.</p>
+<div class="hero-acc">
 <button type="button" class="boton pill" data-ir="evaluar"><svg class="ic"><use href="#i-plus"/></svg>Nueva evaluación</button>
+<a class="boton sec pill" href="{{ url_for('inicio') }}"><svg class="ic"><use href="#i-back"/></svg>Volver al inicio</a>
 </div>
-<svg viewBox="0 0 380 220" role="img" aria-label="Ilustración de una laptop con gráficos de inteligencia artificial">
-<defs>
-<linearGradient id="g-pant" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b2a7a"/><stop offset="1" stop-color="#2a1a6e"/></linearGradient>
-<linearGradient id="g-borde" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b8cff"/><stop offset="1" stop-color="#a35cff"/></linearGradient>
-<linearGradient id="g-barra" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#3d5bff"/><stop offset="1" stop-color="#7fd0ff"/></linearGradient>
-<filter id="f-brillo" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>
-</defs>
-<ellipse cx="170" cy="196" rx="150" ry="16" fill="#6a4dff" opacity=".45" filter="url(#f-brillo)"/>
-<rect x="70" y="22" width="200" height="132" rx="10" fill="url(#g-pant)" stroke="url(#g-borde)" stroke-width="3"/>
-<rect x="70" y="22" width="200" height="132" rx="10" fill="none" stroke="#7b8cff" stroke-width="6" opacity=".35" filter="url(#f-brillo)"/>
-<g fill="url(#g-barra)">
-<rect x="112" y="104" width="18" height="34" rx="3"/><rect x="138" y="88" width="18" height="50" rx="3"/>
-<rect x="164" y="96" width="18" height="42" rx="3"/><rect x="190" y="72" width="18" height="66" rx="3"/><rect x="216" y="56" width="18" height="82" rx="3"/>
-</g>
-<path d="M104 96l30-20 26 10 30-26 36-20" fill="none" stroke="#9fe3ff" stroke-width="3" stroke-linecap="round"/>
-<path d="M216 34l12 6-12 6" fill="none" stroke="#9fe3ff" stroke-width="3" stroke-linecap="round" transform="rotate(-25 222 40)"/>
-<path d="M44 154h252l26 30H18z" fill="#1a2160" stroke="url(#g-borde)" stroke-width="2"/>
-<g fill="#2f3a8f"><rect x="60" y="160" width="220" height="5" rx="2"/><rect x="52" y="169" width="236" height="5" rx="2"/><rect x="130" y="177" width="80" height="4" rx="2"/></g>
-<rect x="282" y="78" width="74" height="84" rx="12" fill="#2a1a6e" stroke="#c06bff" stroke-width="3"/>
-<rect x="282" y="78" width="74" height="84" rx="12" fill="none" stroke="#c06bff" stroke-width="8" opacity=".4" filter="url(#f-brillo)"/>
-<text x="319" y="131" text-anchor="middle" font-size="27" font-weight="700" fill="#e9dcff">360</text>
-</svg>
+</div>
+<img src="{{ url_for('static', filename='bienvenida.webp') }}" alt="Tres jóvenes profesionales mirando una laptop sentados en una banca" width="900" height="832">
 </div>
 <div class="kpis">
 <div class="card kpi" style="--c:var(--az)"><div><svg class="ic"><use href="#i-db"/></svg><strong>{{ '{:,}'.format(datos.total) }}</strong></div><span><svg class="ic"><use href="#i-chart"/></svg>Estudiantes en el conjunto de datos</span></div>
