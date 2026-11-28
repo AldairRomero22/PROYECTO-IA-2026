@@ -147,6 +147,21 @@ svg text{fill:var(--tx);font-family:Poppins,system-ui,sans-serif}
 .exp-fila b{text-align:right}
 .exp-fila b.mas{color:#86efac}
 .exp-fila b.menos{color:#fca5a5}
+.certs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:14px 0}
+.cert{display:flex;flex-direction:column;gap:4px;padding:14px;border-radius:14px;background:rgba(6,10,16,.62);border:1px solid rgba(255,255,255,.16)}
+.cert.activa{border-color:#86efac;box-shadow:0 0 0 1px #86efac}
+.cert strong{font-size:.92rem;line-height:1.35}
+.cert span{font-size:.8rem;color:#c9d3db}
+.cert em{font-size:.78rem;font-style:normal;color:#fcd34d}
+.cert-acc{display:flex;gap:10px;align-items:center;margin-top:auto;padding-top:10px;font-size:.82rem}
+.cert-acc a{color:#fff;text-decoration:underline}
+.cert-acc button{margin-left:auto;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff;font:inherit;cursor:pointer}
+.cert-acc button:hover{background:rgba(255,255,255,.22)}
+.ruta-ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:6px 0 10px}
+.ruta-ctrl .nota{flex-basis:100%;margin:0;color:#fff}
+.ruta-ctrl label{font-size:.85rem;color:#c9d3db}
+.ruta-ctrl select{padding:8px 12px;border-radius:10px;background:rgba(6,10,16,.7);color:#fff;border:1px solid rgba(255,255,255,.25);font:inherit}
+.ruta-ctrl .boton{margin-top:0}
 .coach .sub{color:#c9d3db}
 .coach .boton{margin-top:6px}
 .coach-resumen{margin:16px 0 0;font-size:.95rem;line-height:1.6;color:#fff}
@@ -561,19 +576,26 @@ html.vidrio .hero>svg [fill="#2f3a8f"]{fill:#2b3d4c}
 <p class="nota">El perfil iguala o supera el promedio de la clase Alta en todas las variables. Se recomienda mantener y consolidar estos resultados.</p>
 {% endif %}
 </div>
-{% if coach_activo %}
 <div class="card coach">
-<h3>Coach de carrera con IA</h3>
-<p class="sub">Un plan de 4 semanas pensado para tu perfil y tu carrera, generado con Claude. Es orientación y no garantiza resultados.</p>
-<button type="button" class="boton" id="coach-btn"><svg class="ic"><use href="#i-wand"/></svg>Generar mi plan</button>
+<h3>Ruta de certificación</h3>
+<p class="sub">Certificaciones reconocidas para tu carrera, ordenadas según tu nivel. Una certificación fortalece tu perfil, pero no cambia por sí sola el resultado del modelo.</p>
+<div class="certs" id="certs"></div>
+{% if coach_activo %}
+<div class="ruta-ctrl" id="ruta-ctrl" hidden>
+<p class="nota" id="ruta-elegida"></p>
+<label for="ruta-horas">Horas que puedes estudiar por semana</label>
+<select id="ruta-horas">{% for h in horas_semana %}<option value="{{ h }}"{% if h == 10 %} selected{% endif %}>{{ h }} horas</option>{% endfor %}</select>
+<button type="button" class="boton" id="coach-btn"><svg class="ic"><use href="#i-wand"/></svg>Generar mi ruta de estudio</button>
+</div>
 <p class="nota" id="coach-msg" hidden></p>
 <div id="coach-res" hidden>
 <p class="coach-resumen" id="coach-resumen"></p>
 <div class="coach-semanas" id="coach-semanas"></div>
 <p class="nota" id="coach-cierre"></p>
 </div>
-</div>
 {% endif %}
+<p class="nota">Costos, fechas y requisitos pueden cambiar: confírmalos siempre en la página oficial de cada certificación.</p>
+</div>
 {% else %}
 <div class="card vacio">
 <svg class="ic"><use href="#i-chart"/></svg>
@@ -912,38 +934,75 @@ if (RES) {
   };
   pintar(RES);
 }
-if (RES && document.getElementById('coach-btn')) {
+if (RES) {
+  const lista = document.getElementById('certs'), ctrl = document.getElementById('ruta-ctrl');
   const btn = document.getElementById('coach-btn'), msg = document.getElementById('coach-msg');
-  const caja = document.getElementById('coach-res'), semanas = document.getElementById('coach-semanas');
-  const pintar = d => {
-    document.getElementById('coach-resumen').textContent = d.resumen;
-    document.getElementById('coach-cierre').textContent = d.cierre;
-    semanas.innerHTML = '';
-    d.semanas.forEach((s, i) => {
-      const tarjeta = document.createElement('div'), titulo = document.createElement('h4'), lista = document.createElement('ul');
-      tarjeta.className = 'card coach-sem';
-      titulo.textContent = `Semana ${i + 1} · ${s.foco}`;
-      s.acciones.forEach(a => { const li = document.createElement('li'); li.textContent = a; lista.appendChild(li); });
-      tarjeta.append(titulo, lista);
-      semanas.appendChild(tarjeta);
-    });
-    msg.hidden = true;
-    caja.hidden = false;
+  let elegida = '';
+  const elegir = (c, tarjeta) => {
+    elegida = c.nombre;
+    lista.querySelectorAll('.cert').forEach(el => el.classList.toggle('activa', el === tarjeta));
+    if (ctrl) {
+      ctrl.hidden = false;
+      document.getElementById('ruta-elegida').textContent = 'Certificación elegida: ' + c.nombre;
+    }
   };
-  btn.onclick = () => {
-    btn.disabled = true;
-    msg.hidden = false;
-    msg.textContent = 'Generando tu plan...';
-    fetch('/api/coach', {method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({...VALORES, carrera: RES.ofertas.carrera})})
-      .then(r => r.json().then(d => ({ok: r.ok, d})))
-      .then(({ok, d}) => {
-        if (!ok) throw new Error(d.error || (d.errores || []).join(' ') || 'No se pudo generar el plan.');
-        pintar(d);
-      })
-      .catch(e => { msg.hidden = false; msg.textContent = e.message; })
-      .finally(() => { btn.disabled = false; });
-  };
+  RES.certificaciones.forEach(c => {
+    const tarjeta = document.createElement('div'), nombre = document.createElement('strong'), emisor = document.createElement('span');
+    const nivel = document.createElement('em'), acciones = document.createElement('div'), ver = document.createElement('a');
+    tarjeta.className = 'cert';
+    nombre.textContent = c.nombre;
+    emisor.textContent = c.emisor;
+    nivel.textContent = c.sugerida ? c.nivel + ' · Recomendada para tu nivel' : c.nivel;
+    ver.href = c.enlace;
+    ver.target = '_blank';
+    ver.rel = 'noopener';
+    ver.textContent = 'Ver página oficial';
+    acciones.className = 'cert-acc';
+    acciones.appendChild(ver);
+    if (btn) {
+      const usar = document.createElement('button');
+      usar.type = 'button';
+      usar.textContent = 'Elegir';
+      usar.onclick = () => elegir(c, tarjeta);
+      acciones.appendChild(usar);
+    }
+    tarjeta.append(nombre, emisor, nivel, acciones);
+    lista.appendChild(tarjeta);
+  });
+  if (btn) {
+    const caja = document.getElementById('coach-res'), semanas = document.getElementById('coach-semanas');
+    const pintar = d => {
+      document.getElementById('coach-resumen').textContent = d.resumen;
+      document.getElementById('coach-cierre').textContent = d.cierre;
+      semanas.innerHTML = '';
+      d.semanas.forEach((s, i) => {
+        const tarjeta = document.createElement('div'), titulo = document.createElement('h4'), ul = document.createElement('ul');
+        tarjeta.className = 'card coach-sem';
+        titulo.textContent = `Semana ${i + 1} · ${s.foco}`;
+        s.acciones.forEach(a => { const li = document.createElement('li'); li.textContent = a; ul.appendChild(li); });
+        tarjeta.append(titulo, ul);
+        semanas.appendChild(tarjeta);
+      });
+      msg.hidden = true;
+      caja.hidden = false;
+    };
+    btn.onclick = () => {
+      btn.disabled = true;
+      caja.hidden = true;
+      msg.hidden = false;
+      msg.textContent = 'Generando tu ruta de estudio...';
+      fetch('/api/coach', {method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({...VALORES, carrera: RES.ofertas.carrera, certificacion: elegida,
+          horas: parseInt(document.getElementById('ruta-horas').value, 10)})})
+        .then(r => r.json().then(d => ({ok: r.ok, d})))
+        .then(({ok, d}) => {
+          if (!ok) throw new Error(d.error || (d.errores || []).join(' ') || 'No se pudo generar la ruta.');
+          pintar(d);
+        })
+        .catch(e => { msg.hidden = false; msg.textContent = e.message; })
+        .finally(() => { btn.disabled = false; });
+    };
+  }
 }
 dashboard();
 tablaHistorial();

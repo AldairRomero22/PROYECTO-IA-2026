@@ -272,28 +272,66 @@ def coach_simulado(monkeypatch):
     return monkeypatch
 
 
-def test_coach_no_disponible_sin_clave(cliente, monkeypatch):
+CERT_DERECHO = 'Certified Information Privacy Manager (CIPM)'
+
+
+def pedido(perfil, **extra):
+    return {**perfil, 'carrera': 'Derecho', 'certificacion': CERT_DERECHO, 'horas': 10, **extra}
+
+
+def test_certificaciones_existen_para_cada_carrera():
+    assert set(sistema.CERTIFICACIONES) == set(sistema.CARRERAS)
+    for lista in sistema.CERTIFICACIONES.values():
+        assert len(lista) >= 3
+        assert all(nivel in sistema.HORAS_ESTUDIO and enlace.startswith('https://') for _, _, nivel, enlace in lista)
+
+
+def test_certificaciones_se_ordenan_segun_el_nivel():
+    bajo = sistema.certificaciones('Ingeniería de Sistemas e IA', 'Low')
+    alto = sistema.certificaciones('Ingeniería de Sistemas e IA', 'High')
+    assert bajo[0]['nivel'] == 'Inicial' and bajo[0]['sugerida']
+    assert alto[0]['nivel'] == 'Intermedio' and alto[0]['sugerida']
+    assert sum('sugerida' in c for c in alto) == 1
+
+
+def test_resultados_muestran_la_ruta_de_certificacion(cliente, monkeypatch):
     monkeypatch.delenv('ANTHROPIC_API_KEY', raising=False)
-    assert cliente.post('/api/coach', json=PERFIL_BAJO).status_code == 503
-    assert 'Coach de carrera con IA' not in cliente.post('/predecir', data=PERFIL_BAJO).get_data(as_text=True)
+    html = cliente.post('/predecir', data={**PERFIL_BAJO, 'carrera': 'Derecho'}).get_data(as_text=True)
+    assert 'Ruta de certificación' in html and CERT_DERECHO in html
+    assert 'Generar mi ruta de estudio' not in html
+    assert cliente.post('/api/coach', json=pedido(PERFIL_BAJO)).status_code == 503
 
 
-def test_coach_genera_plan(cliente, coach_simulado):
+def test_semanas_de_estudio_dependen_del_nivel_y_las_horas():
+    assert sistema.semanas_de_estudio('Inicial', 10) == 4
+    assert sistema.semanas_de_estudio('Intermedio', 10) == 10
+    assert sistema.semanas_de_estudio('Intermedio', 5) == 20
+
+
+def test_coach_genera_ruta(cliente, coach_simulado):
     html = cliente.post('/predecir', data=PERFIL_BAJO).get_data(as_text=True)
-    assert 'Coach de carrera con IA' in html
-    r = cliente.post('/api/coach', json={**PERFIL_BAJO, 'carrera': 'Derecho'})
+    assert 'Generar mi ruta de estudio' in html
+    r = cliente.post('/api/coach', json=pedido(PERFIL_BAJO))
     datos = r.get_json()
     assert r.status_code == 200
     assert len(datos['semanas']) == 4
     assert datos['cierre'] == 'Tú puedes.'
 
 
-def test_coach_incluye_carrera_y_nivel_en_el_prompt(cliente, coach_simulado):
+def test_coach_incluye_certificacion_y_tiempo_en_el_prompt(cliente, coach_simulado):
     enviado = []
     coach_simulado.setattr(coach, 'llamar', lambda texto: enviado.append(texto) or PLAN)
-    cliente.post('/api/coach', json={**PERFIL_BAJO, 'carrera': 'Derecho'})
+    cliente.post('/api/coach', json=pedido(PERFIL_BAJO, horas=5))
     assert 'Carrera: Derecho' in enviado[0]
-    assert 'Nivel de competitividad laboral: Baja' in enviado[0]
+    assert CERT_DERECHO in enviado[0]
+    assert '5 horas por semana durante 20 semanas' in enviado[0]
+    assert 'Nivel de competitividad laboral actual: Baja' in enviado[0]
+
+
+def test_coach_rechaza_certificaciones_u_horas_invalidas(cliente, coach_simulado):
+    assert cliente.post('/api/coach', json=pedido(PERFIL_BAJO, certificacion='Inventada')).status_code == 400
+    assert cliente.post('/api/coach', json=pedido(PERFIL_BAJO, horas=99)).status_code == 400
+    assert cliente.post('/api/coach', json={**PERFIL_BAJO, 'carrera': 'Derecho'}).status_code == 400
 
 
 def test_coach_valida_los_datos(cliente, coach_simulado):
@@ -301,14 +339,20 @@ def test_coach_valida_los_datos(cliente, coach_simulado):
 
 
 def test_coach_limita_los_usos_por_ip(cliente, coach_simulado):
-    codigos = [cliente.post('/api/coach', json=PERFIL_ALTO).status_code for _ in range(coach.LIMITE_POR_IP + 1)]
+    codigos = [cliente.post('/api/coach', json=pedido(PERFIL_ALTO)).status_code for _ in range(coach.LIMITE_POR_IP + 1)]
     assert codigos[-1] == 429
     assert codigos[:-1] == [200] * coach.LIMITE_POR_IP
 
 
+def test_coach_no_gasta_cupo_con_pedidos_invalidos(cliente, coach_simulado):
+    for _ in range(coach.LIMITE_POR_IP + 1):
+        cliente.post('/api/coach', json=pedido(PERFIL_ALTO, horas=99))
+    assert cliente.post('/api/coach', json=pedido(PERFIL_ALTO)).status_code == 200
+
+
 def test_coach_responde_error_si_la_respuesta_no_es_valida(cliente, coach_simulado):
     coach_simulado.setattr(coach, 'llamar', lambda texto: 'no es json')
-    assert cliente.post('/api/coach', json=PERFIL_ALTO).status_code == 502
+    assert cliente.post('/api/coach', json=pedido(PERFIL_ALTO)).status_code == 502
 
 
 def respuesta_api(bloques):

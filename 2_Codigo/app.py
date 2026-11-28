@@ -17,6 +17,7 @@ def contexto(**extra):
             'limites': sistema.LIMITES, 'valores': {}, 'errores': [], 'resultado': None,
             'error_lote': None, 'nombre_archivo': '', 'alumno': '', 'origen': 'Individual',
             'metricas': MODELO['metricas'], 'datos': DATOS, 'carreras': list(sistema.CARRERAS), 'coach_activo': coach.disponible(),
+            'horas_semana': sistema.HORAS_SEMANA,
             'info': {'epoca': MODELO['epoca'], 'registros': MODELO['registros']}}
     base.update(extra)
     if base['resultado']:
@@ -65,15 +66,20 @@ def coach_api():
     valores, errores = sistema.validar(datos)
     if errores:
         return jsonify({'errores': errores}), 400
+    resultado = sistema.predecir(MODELO, valores, datos.get('carrera', ''))
+    elegida = next((c for c in resultado['certificaciones'] if c['nombre'] == datos.get('certificacion')), None)
+    horas = datos.get('horas')
+    if not elegida or horas not in sistema.HORAS_SEMANA:
+        return jsonify({'error': 'Elige una certificación y las horas disponibles por semana.'}), 400
     ip = (request.headers.get('X-Forwarded-For') or request.remote_addr or '').split(',')[0].strip()
     if not coach.permitir(ip):
-        return jsonify({'error': 'Alcanzaste el límite de planes por ahora. Inténtalo más tarde.'}), 429
-    resultado = sistema.predecir(MODELO, valores, datos.get('carrera', ''))
+        return jsonify({'error': 'Alcanzaste el límite de rutas por ahora. Inténtalo más tarde.'}), 429
+    semanas = sistema.semanas_de_estudio(elegida['nivel'], horas)
     try:
-        return jsonify(coach.generar(resultado, resultado['ofertas']['carrera']))
+        return jsonify(coach.generar(resultado, resultado['ofertas']['carrera'], elegida, horas, semanas))
     except Exception:
-        app.logger.exception('Fallo al generar el plan del coach')
-        return jsonify({'error': 'No se pudo generar el plan. Inténtalo de nuevo.'}), 502
+        app.logger.exception('Fallo al generar la ruta de estudio')
+        return jsonify({'error': 'No se pudo generar la ruta. Inténtalo de nuevo.'}), 502
 
 
 @app.post('/cargar')

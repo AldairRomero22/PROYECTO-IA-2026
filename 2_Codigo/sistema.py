@@ -175,6 +175,57 @@ ENFOQUE = {
 AFINIDAD = {'Programming_Skill': 'Ingeniería de Sistemas e IA', 'Communication_Skill': 'Marketing y Comunicación',
             'Teamwork': 'Administración y Negocios', 'GPA': 'Contabilidad y Finanzas',
             'Internship_Count': 'Administración y Negocios', 'Industry_Exposure': 'Ingeniería Industrial'}
+CERTIFICACIONES = {
+    'Ingeniería de Sistemas e IA': [
+        ('AWS Certified Cloud Practitioner', 'Amazon Web Services', 'Inicial', 'https://aws.amazon.com/certification/certified-cloud-practitioner/'),
+        ('Microsoft Azure Fundamentals (AZ-900)', 'Microsoft', 'Inicial', 'https://learn.microsoft.com/credentials/certifications/azure-fundamentals/'),
+        ('Microsoft Azure AI Fundamentals (AI-900)', 'Microsoft', 'Inicial', 'https://learn.microsoft.com/credentials/certifications/azure-ai-fundamentals/'),
+        ('Cisco CCNA (redes)', 'Cisco Networking Academy', 'Intermedio', 'https://www.netacad.com/'),
+        ('HashiCorp Terraform Associate (DevOps)', 'HashiCorp', 'Intermedio', 'https://developer.hashicorp.com/certifications/infrastructure-automation')],
+    'Administración y Negocios': [
+        ('Google Project Management (Coursera)', 'Google', 'Inicial', 'https://www.coursera.org/professional-certificates/google-project-management'),
+        ('Google Data Analytics (Coursera)', 'Google', 'Inicial', 'https://www.coursera.org/professional-certificates/google-data-analytics'),
+        ('Microsoft Power BI Data Analyst (PL-300)', 'Microsoft', 'Intermedio', 'https://learn.microsoft.com/credentials/certifications/data-analyst-associate/'),
+        ('PMI CAPM', 'Project Management Institute', 'Intermedio', 'https://www.pmi.org/certifications/certified-associate-capm')],
+    'Contabilidad y Finanzas': [
+        ('Excel Skills for Business (Coursera)', 'Macquarie University', 'Inicial', 'https://www.coursera.org/specializations/excel'),
+        ('Google Data Analytics (Coursera)', 'Google', 'Inicial', 'https://www.coursera.org/professional-certificates/google-data-analytics'),
+        ('Microsoft Power BI Data Analyst (PL-300)', 'Microsoft', 'Intermedio', 'https://learn.microsoft.com/credentials/certifications/data-analyst-associate/'),
+        ('Financial Modeling & Valuation Analyst (FMVA)', 'Corporate Finance Institute', 'Intermedio', 'https://corporatefinanceinstitute.com/certifications/financial-modeling-valuation-analyst-fmva-program/')],
+    'Marketing y Comunicación': [
+        ('Google Analytics Certification', 'Google Skillshop', 'Inicial', 'https://skillshop.withgoogle.com/'),
+        ('Inbound Marketing', 'HubSpot Academy', 'Inicial', 'https://academy.hubspot.com/courses/inbound-marketing'),
+        ('Google Ads Search Certification', 'Google Skillshop', 'Intermedio', 'https://skillshop.withgoogle.com/'),
+        ('Meta Certified Digital Marketing Associate', 'Meta', 'Intermedio', 'https://www.facebook.com/business/learn/certification')],
+    'Ingeniería Industrial': [
+        ('Six Sigma Yellow Belt', 'ASQ', 'Inicial', 'https://asq.org/cert/six-sigma-yellow-belt'),
+        ('Google Project Management (Coursera)', 'Google', 'Inicial', 'https://www.coursera.org/professional-certificates/google-project-management'),
+        ('Six Sigma Green Belt', 'ASQ', 'Intermedio', 'https://asq.org/cert/six-sigma-green-belt'),
+        ('PMI CAPM', 'Project Management Institute', 'Intermedio', 'https://www.pmi.org/certifications/certified-associate-capm')],
+    'Ingeniería Civil y Arquitectura': [
+        ('Autodesk Certified User: AutoCAD', 'Autodesk', 'Inicial', 'https://www.autodesk.com/certification/'),
+        ('Google Project Management (Coursera)', 'Google', 'Inicial', 'https://www.coursera.org/professional-certificates/google-project-management'),
+        ('Autodesk Certified Professional: Revit', 'Autodesk', 'Intermedio', 'https://www.autodesk.com/certification/'),
+        ('PMI CAPM', 'Project Management Institute', 'Intermedio', 'https://www.pmi.org/certifications/certified-associate-capm')],
+    'Ingeniería Agroindustrial': [
+        ('Six Sigma Yellow Belt', 'ASQ', 'Inicial', 'https://asq.org/cert/six-sigma-yellow-belt'),
+        ('Google Data Analytics (Coursera)', 'Google', 'Inicial', 'https://www.coursera.org/professional-certificates/google-data-analytics'),
+        ('GLOBALG.A.P.', 'GLOBALG.A.P.', 'Intermedio', 'https://www.globalgap.org/'),
+        ('ISO 22000 Inocuidad Alimentaria', 'ISO', 'Intermedio', 'https://www.iso.org/iso-22000-food-safety-management.html')],
+    'Derecho': [
+        ('Introducción a la Propiedad Intelectual', 'WIPO Academy', 'Inicial', 'https://www.wipo.int/academy/en/'),
+        ('Certified Information Privacy Manager (CIPM)', 'IAPP', 'Intermedio', 'https://iapp.org/certify/cipm/'),
+        ('Certified Compliance & Ethics Professional (CCEP)', 'SCCE', 'Intermedio', 'https://www.corporatecompliance.org/certifications')],
+    'Psicología': [
+        ('Mental Health First Aid', 'Mental Health First Aid', 'Inicial', 'https://www.mentalhealthfirstaid.org/'),
+        ('Google Data Analytics (Coursera)', 'Google', 'Inicial', 'https://www.coursera.org/professional-certificates/google-data-analytics'),
+        ('SHRM-CP (gestión de personas)', 'SHRM', 'Intermedio', 'https://www.shrm.org/credentials/certification/shrm-cp')],
+    'Ciencias de la Salud': [
+        ('Soporte Vital Básico (BLS)', 'American Heart Association', 'Inicial', 'https://cpr.heart.org/en/cpr-courses-and-kits/healthcare-professional/basic-life-support-bls-training'),
+        ('Buenas Prácticas Clínicas (GCP)', 'NIDA', 'Inicial', 'https://gcp.nidatraining.org/'),
+        ('Soporte Vital Cardiovascular Avanzado (ACLS)', 'American Heart Association', 'Intermedio', 'https://cpr.heart.org/en/cpr-courses-and-kits/healthcare-professional/acls-advanced-cardiovascular-life-support-training')]}
+HORAS_ESTUDIO = {'Inicial': 40, 'Intermedio': 100}
+HORAS_SEMANA = (5, 10, 15)
 MODALIDAD = {'High': 'Posiciones junior y programas trainee',
              'Medium': 'Prácticas preprofesionales y puestos de entrada',
              'Low': 'Prácticas de formación y programas de capacitación'}
@@ -323,6 +374,18 @@ def ofertas(comparacion, clase, carrera=''):
     return {'carrera': elegida, 'indicada': indicada, 'empresas': tarjetas}
 
 
+def certificaciones(carrera, clase):
+    prioridad = 'Intermedio' if clase == 'High' else 'Inicial'
+    lista = [{'nombre': n, 'emisor': e, 'nivel': v, 'enlace': u} for n, e, v, u in CERTIFICACIONES[carrera]]
+    lista.sort(key=lambda c: c['nivel'] != prioridad)
+    lista[0]['sugerida'] = True
+    return lista
+
+
+def semanas_de_estudio(nivel, horas):
+    return min(20, max(4, -(-HORAS_ESTUDIO[nivel] // horas)))
+
+
 def explicar(sistema, z):
     aportes = sistema['regresion'].coef_[2] * z
     tope = float(np.abs(aportes).max()) or 1.0
@@ -359,6 +422,7 @@ def predecir(sistema, valores, carrera=''):
             'recomendaciones': recomendar(sistema, valores, clase, resolver_carrera(comparacion, carrera)[0]),
             'comparacion': comparacion, 'fuera_de_rango': fuera,
             'ofertas': ofertas(comparacion, clase, carrera),
+            'certificaciones': certificaciones(resolver_carrera(comparacion, carrera)[0], clase),
             'explicacion': explicar(sistema, z[0])}
 
 

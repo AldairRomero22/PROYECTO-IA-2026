@@ -13,11 +13,13 @@ LIMITE_DIARIO = int(os.environ.get('COACH_LIMITE_DIARIO', '150'))
 SISTEMA = ('Eres un orientador de carrera para estudiantes universitarios de Perú. '
            'Responde siempre en español, con un tono cercano y motivador, y solo con un JSON válido, sin texto adicional. '
            'Propón acciones concretas, realistas y gratuitas o de bajo costo. '
-           'No inventes empresas, cifras ni convocatorias, y no prometas que conseguirá empleo.')
-FORMATO = ('Devuelve exactamente este JSON: {"resumen": "2 a 3 oraciones sobre su situación y su mayor fortaleza", '
+           'No inventes cifras, precios, fechas ni porcentajes de examen, no prometas que conseguirá empleo '
+           'y recomienda confirmar los requisitos en la página oficial de la certificación.')
+FORMATO = ('Devuelve exactamente este JSON: {"resumen": "2 a 3 oraciones sobre por qué esta certificación le conviene y cómo encaja con su perfil", '
            '"semanas": [{"foco": "tema de la semana", "acciones": ["acción concreta", "acción concreta"]}], '
-           '"cierre": "una frase final de ánimo"}. Incluye exactamente 4 semanas con 2 o 3 acciones cada una, '
-           'priorizando las variables más débiles y adaptadas a la carrera.')
+           '"cierre": "una frase final de ánimo"}. Incluye exactamente {n} semanas con 2 o 3 acciones cada una. '
+           'Empieza por los fundamentos y refuerza antes lo que su perfil tiene más débil; usa recursos gratuitos oficiales '
+           'del emisor y de la comunidad, incluye práctica y deja la última semana para simulacros y repaso del examen.')
 
 _por_ip = defaultdict(deque)
 _dia = {'fecha': '', 'usos': 0}
@@ -42,35 +44,34 @@ def permitir(ip):
     return True
 
 
-def instrucciones(resultado, carrera):
+def instrucciones(resultado, carrera, certificacion, horas, semanas):
     variables = '\n'.join(f"- {f['variable']}: {f['estudiante']} (promedio de la clase Alta: {f['High']})"
                           for f in resultado['comparacion'])
-    aportes = ', '.join(f"{e['variable']} {e['aporte']:+}" for e in resultado['explicacion'])
-    return (f"Carrera: {carrera}\nNivel de competitividad laboral: {resultado['nivel']} "
-            f"(probabilidad de Alta: {resultado['probabilidades']['High'] * 100:.1f} %)\n"
-            f"Variables del estudiante:\n{variables}\n"
-            f"Aporte de cada variable a la probabilidad de Alta: {aportes}\n\n{FORMATO}")
+    return (f"Carrera: {carrera}\nCertificación elegida: {certificacion['nombre']} ({certificacion['emisor']}), "
+            f"nivel {certificacion['nivel']}\nTiempo disponible: {horas} horas por semana durante {semanas} semanas\n"
+            f"Nivel de competitividad laboral actual: {resultado['nivel']}\nVariables del estudiante:\n{variables}\n\n"
+            + FORMATO.replace('{n}', str(semanas)))
 
 
 def llamar(texto):
-    cuerpo = json.dumps({'model': os.environ.get('ANTHROPIC_MODEL', MODELO_POR_DEFECTO), 'max_tokens': 1500,
+    cuerpo = json.dumps({'model': os.environ.get('ANTHROPIC_MODEL', MODELO_POR_DEFECTO), 'max_tokens': 4000,
                          'system': SISTEMA, 'messages': [{'role': 'user', 'content': texto}]}).encode()
     pedido = urllib.request.Request(URL, data=cuerpo, headers={
         'content-type': 'application/json', 'anthropic-version': '2023-06-01',
         'x-api-key': os.environ['ANTHROPIC_API_KEY'].strip()})
     try:
-        with urllib.request.urlopen(pedido, timeout=45) as respuesta:
+        with urllib.request.urlopen(pedido, timeout=90) as respuesta:
             bloques = json.load(respuesta)['content']
     except urllib.error.HTTPError as e:
         raise RuntimeError(f'La API respondió {e.code}: {e.read().decode(errors="replace")[:300]}') from e
     return next(b['text'] for b in bloques if b.get('type') == 'text')
 
 
-def generar(resultado, carrera):
-    texto = llamar(instrucciones(resultado, carrera))
+def generar(resultado, carrera, certificacion, horas, semanas):
+    texto = llamar(instrucciones(resultado, carrera, certificacion, horas, semanas))
     datos = json.loads(texto[texto.index('{'):texto.rindex('}') + 1])
-    semanas = [{'foco': str(s['foco'])[:80], 'acciones': [str(a)[:240] for a in s['acciones'][:3]]}
-               for s in datos['semanas'][:4]]
-    if not semanas or not all(s['acciones'] for s in semanas):
+    plan = [{'foco': str(s['foco'])[:80], 'acciones': [str(a)[:240] for a in s['acciones'][:3]]}
+            for s in datos['semanas'][:semanas]]
+    if not plan or not all(s['acciones'] for s in plan):
         raise ValueError('Respuesta incompleta')
-    return {'resumen': str(datos['resumen'])[:600], 'semanas': semanas, 'cierre': str(datos.get('cierre', ''))[:240]}
+    return {'resumen': str(datos['resumen'])[:600], 'semanas': plan, 'cierre': str(datos.get('cierre', ''))[:240]}
