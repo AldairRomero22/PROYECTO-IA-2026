@@ -1,4 +1,5 @@
 import io
+import json
 import sys
 import time
 from pathlib import Path
@@ -308,3 +309,27 @@ def test_coach_limita_los_usos_por_ip(cliente, coach_simulado):
 def test_coach_responde_error_si_la_respuesta_no_es_valida(cliente, coach_simulado):
     coach_simulado.setattr(coach, 'llamar', lambda texto: 'no es json')
     assert cliente.post('/api/coach', json=PERFIL_ALTO).status_code == 502
+
+
+def respuesta_api(bloques):
+    return io.BytesIO(json.dumps({'content': bloques}).encode())
+
+
+def test_coach_ignora_bloques_que_no_son_texto(coach_simulado):
+    coach_simulado.undo()
+    coach_simulado.setenv('ANTHROPIC_API_KEY', 'clave-de-prueba')
+    bloques = [{'type': 'thinking', 'thinking': 'razonando'}, {'type': 'text', 'text': PLAN}]
+    coach_simulado.setattr(coach.urllib.request, 'urlopen', lambda pedido, timeout: respuesta_api(bloques))
+    assert coach.llamar('hola') == PLAN
+
+
+def test_coach_informa_el_codigo_de_error_de_la_api(coach_simulado):
+    coach_simulado.undo()
+    coach_simulado.setenv('ANTHROPIC_API_KEY', 'clave-de-prueba')
+
+    def falla(pedido, timeout):
+        raise coach.urllib.error.HTTPError(coach.URL, 401, 'No autorizado', {}, io.BytesIO(b'{"error": "invalid x-api-key"}'))
+
+    coach_simulado.setattr(coach.urllib.request, 'urlopen', falla)
+    with pytest.raises(RuntimeError, match='401'):
+        coach.llamar('hola')

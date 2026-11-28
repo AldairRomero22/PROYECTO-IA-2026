@@ -1,6 +1,7 @@
 import json
 import os
 import time
+import urllib.error
 import urllib.request
 from collections import defaultdict, deque
 
@@ -52,13 +53,17 @@ def instrucciones(resultado, carrera):
 
 
 def llamar(texto):
-    cuerpo = json.dumps({'model': os.environ.get('ANTHROPIC_MODEL', MODELO_POR_DEFECTO), 'max_tokens': 900,
+    cuerpo = json.dumps({'model': os.environ.get('ANTHROPIC_MODEL', MODELO_POR_DEFECTO), 'max_tokens': 1500,
                          'system': SISTEMA, 'messages': [{'role': 'user', 'content': texto}]}).encode()
     pedido = urllib.request.Request(URL, data=cuerpo, headers={
         'content-type': 'application/json', 'anthropic-version': '2023-06-01',
-        'x-api-key': os.environ['ANTHROPIC_API_KEY']})
-    with urllib.request.urlopen(pedido, timeout=30) as respuesta:
-        return json.load(respuesta)['content'][0]['text']
+        'x-api-key': os.environ['ANTHROPIC_API_KEY'].strip()})
+    try:
+        with urllib.request.urlopen(pedido, timeout=45) as respuesta:
+            bloques = json.load(respuesta)['content']
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f'La API respondió {e.code}: {e.read().decode(errors="replace")[:300]}') from e
+    return next(b['text'] for b in bloques if b.get('type') == 'text')
 
 
 def generar(resultado, carrera):

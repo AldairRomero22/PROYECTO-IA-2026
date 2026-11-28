@@ -72,6 +72,7 @@ def coach_api():
     try:
         return jsonify(coach.generar(resultado, resultado['ofertas']['carrera']))
     except Exception:
+        app.logger.exception('Fallo al generar el plan del coach')
         return jsonify({'error': 'No se pudo generar el plan. Inténtalo de nuevo.'}), 502
 
 
